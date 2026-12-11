@@ -1,0 +1,22 @@
+// @ts-check
+import { test, expect } from '@playwright/test';
+
+test('teste de login com sucesso', async ({ page }) => {
+await page.goto( 'https://www.saucedemo.com/' )
+await page.locator('[data-test="username"]').fill('standard_user')
+await page.locator('[data-test="password"]').fill('secret_sauce')
+await page.locator('[id="login-button"]').click()
+
+await expect(page).toHaveURL(/inventory.html/);
+await expect(page.getByText('Products')).toBeVisible();
+});
+
+test('login com senha inválida', async ({ page }) => {
+  await page.goto('https://www.saucedemo.com/');
+
+  await page.locator('[data-test="username"]').fill('standard_user');
+  await page.locator('[data-test="password"]').fill('senha_errada');
+  await page.locator('[id="login-button"]').click();
+
+  await expect(page.locator('[data-test="error"]')).toBeVisible();
+});
