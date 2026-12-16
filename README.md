@@ -1,42 +1,51 @@
-# Sauce Demo: testes E2E com Playwright
+# Sauce Demo — testes E2E com Playwright
 
-Testes automatizados do e-commerce de demonstração [Sauce Demo](https://www.saucedemo.com/),
-escritos em TypeScript com Playwright. Automatizam casos de teste que também documentei
-manualmente no repositório `portfolio-qa-manual`.
+Projeto de estudo com testes end-to-end automatizados para o e-commerce público [Sauce Demo](https://www.saucedemo.com/). Os cenários foram escritos em TypeScript com Playwright Test e complementam os casos manuais documentados no repositório [portfolio-qa-manual](https://github.com/lucasalves-dev594/portfolio-qa-manual).
 
 ## Tecnologias
-- Playwright
+
+- Playwright Test
 - TypeScript
-- Node.js
+- Node.js e npm
 
-## Como rodar
+## Como executar
+
+Requisitos: Node.js e npm instalados.
+
 ```bash
-npm install
-npx playwright install
-npx playwright test
+npm ci
+npx playwright install chromium
+npm test
 ```
 
-Modo visual (útil para acompanhar cada passo):
+Para abrir o navegador durante a execução:
+
 ```bash
-npx playwright test --ui
+npm run test:headed
 ```
 
-Relatório HTML da última execução:
+Para acompanhar os testes pela interface do Playwright:
+
 ```bash
-npx playwright show-report
+npm run test:ui
 ```
 
-## Casos automatizados
+Para abrir o relatório HTML gerado pela última execução:
 
-| Teste | O que verifica |
-|---|---|
-| Login com sucesso | Com usuário e senha válidos, o usuário chega ao inventário e vê o título "Products" |
+```bash
+npm run report
+```
 
-## Próximos casos
-- Login com usuário bloqueado (mensagem de erro)
-- Adicionar produto ao carrinho
-- Checkout completo
+## Cenários automatizados
+
+| Cenário | Validações principais |
+| --- | --- |
+| Login com sucesso | Autenticação com credenciais válidas e exibição da página de produtos. |
+| Login com senha inválida | Exibição da mensagem de erro após tentativa de autenticação inválida. |
+| Adicionar, conferir e remover produto | Contador do carrinho, presença da Sauce Labs Backpack e remoção antes do checkout. |
 
 ## Observações
-- O Sauce Demo é um site público de demonstração. As credenciais usadas nos testes são as divulgadas na própria página de login.
-- Os seletores usam o atributo `data-test`, que o site disponibiliza para automação.
+
+- O Sauce Demo é um site público de demonstração; os testes usam a conta de demonstração exibida na própria página de login.
+- Os seletores usam o atributo `data-test` disponibilizado pelo site.
+- O relatório HTML e os resultados locais dos testes ficam fora do Git, conforme o `.gitignore`.

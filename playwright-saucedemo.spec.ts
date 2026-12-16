@@ -21,7 +21,7 @@ test('login com senha inválida', async ({ page }) => {
   await expect(page.locator('[data-test="error"]')).toBeVisible();
 });
 
-test('adiciona um produto ao carrinho', async ({ page }) => {
+test('adiciona, confere e remove um produto do carrinho', async ({ page }) => {
   await page.goto('https://www.saucedemo.com/');
   await page.locator('[data-test="username"]').fill('standard_user');
   await page.locator('[data-test="password"]').fill('secret_sauce');
