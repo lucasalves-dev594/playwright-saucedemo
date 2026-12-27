@@ -1,64 +1,57 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 /**
- * O Sauce Demo é um site público de demonstração. As credenciais abaixo são
- * as divulgadas na própria página de login do site.
+ * Os testes leem como o comportamento esperado, sem seletores no meio:
+ * os seletores moram nos Page Objects (pasta `pages/`) e os usuários e
+ * páginas prontas vêm das fixtures (`tests/fixtures.ts`).
  */
-async function login(page: Page, username: string, password: string) {
-  await page.goto('/');
-  await page.locator('[data-test="username"]').fill(username);
-  await page.locator('[data-test="password"]').fill(password);
-  await page.locator('[data-test="login-button"]').click();
-}
-
 test.describe('Login', () => {
-  test('login com sucesso leva ao inventário', async ({ page }) => {
-    await login(page, 'standard_user', 'secret_sauce');
+  test('login com sucesso leva ao inventário', async ({ page, loginPage, inventoryPage, standardUser }) => {
+    await loginPage.goto();
+    await loginPage.login(standardUser.username, standardUser.password);
 
     await expect(page).toHaveURL(/inventory\.html/);
-    await expect(page.getByText('Products')).toBeVisible();
+    await expect(inventoryPage.title).toBeVisible();
   });
 
-  test('login com senha inválida mostra mensagem de erro', async ({ page }) => {
-    await login(page, 'standard_user', 'senha_errada');
+  test('login com senha inválida mostra mensagem de erro', async ({ loginPage, standardUser }) => {
+    await loginPage.goto();
+    await loginPage.login(standardUser.username, 'senha_errada');
 
-    await expect(page.locator('[data-test="error"]')).toBeVisible();
-    await expect(page.locator('[data-test="error"]')).toContainText(
+    await expect(loginPage.errorMessage).toBeVisible();
+    await expect(loginPage.errorMessage).toContainText(
       'Username and password do not match',
     );
   });
 
-  test('login com usuário bloqueado mostra mensagem de erro', async ({ page }) => {
-    await login(page, 'locked_out_user', 'secret_sauce');
+  test('login com usuário bloqueado mostra mensagem de erro', async ({ loginPage, lockedOutUser }) => {
+    await loginPage.goto();
+    await loginPage.login(lockedOutUser.username, lockedOutUser.password);
 
-    await expect(page.locator('[data-test="error"]')).toBeVisible();
-    await expect(page.locator('[data-test="error"]')).toContainText(
+    await expect(loginPage.errorMessage).toBeVisible();
+    await expect(loginPage.errorMessage).toContainText(
       'Sorry, this user has been locked out',
     );
   });
 });
 
 test.describe('Carrinho', () => {
-  test.beforeEach(async ({ page }) => {
-    await login(page, 'standard_user', 'secret_sauce');
+  test('adiciona um produto ao carrinho', async ({ loggedInInventory, cartPage }) => {
+    await loggedInInventory.addBackpackToCart();
+    await loggedInInventory.goToCart();
+
+    await expect(cartPage.backpackItem).toBeVisible();
+    await expect(cartPage.cartBadge).toHaveText('1');
   });
 
-  test('adiciona um produto ao carrinho', async ({ page }) => {
-    await page.locator('[data-test="add-to-cart-sauce-labs-backpack"]').click();
-    await page.locator('[data-test="shopping-cart-link"]').click();
+  test('remove um produto do carrinho', async ({ loggedInInventory, cartPage }) => {
+    await loggedInInventory.addBackpackToCart();
+    await loggedInInventory.goToCart();
+    await expect(cartPage.backpackItem).toBeVisible();
 
-    await expect(page.getByText('Sauce Labs Backpack')).toBeVisible();
-    await expect(page.locator('[data-test="shopping-cart-badge"]')).toHaveText('1');
-  });
+    await cartPage.removeBackpack();
 
-  test('remove um produto do carrinho', async ({ page }) => {
-    await page.locator('[data-test="add-to-cart-sauce-labs-backpack"]').click();
-    await page.locator('[data-test="shopping-cart-link"]').click();
-    await expect(page.getByText('Sauce Labs Backpack')).toBeVisible();
-
-    await page.locator('[data-test="remove-sauce-labs-backpack"]').click();
-
-    await expect(page.getByText('Sauce Labs Backpack')).toBeHidden();
-    await expect(page.locator('[data-test="shopping-cart-badge"]')).toBeHidden();
+    await expect(cartPage.backpackItem).toBeHidden();
+    await expect(cartPage.cartBadge).toBeHidden();
   });
 });
